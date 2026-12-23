@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpenCinematic3D Demo</title><style>body{margin:0;background:#111;color:white;font:16px system-ui}canvas{display:block}aside{position:absolute;top:16px;left:16px}button{padding:8px}</style></head><body><aside>OpenCinematic3D — procedural landscape<br><button id="pause">Pause / resume</button></aside><script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x829bb2);scene.fog=new THREE.FogExp2(0x829bb2,.025);
+const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,150);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xcceeff,0x594a32,2));
+const sun=new THREE.DirectionalLight(0xffdfae,3);sun.position.set(12,20,8);sun.castShadow=true;scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.MeshStandardMaterial({color:0x456443}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const material=new THREE.MeshStandardMaterial({color:0x294c35});const geo=new THREE.ConeGeometry(1,4,7);const trees=new THREE.InstancedMesh(geo,material,100);const dummy=new THREE.Object3D();
+for(let i=0;i<100;i++){const a=i*2.39996,r=7+Math.sqrt(i)*2.5;dummy.position.set(Math.cos(a)*r,2,Math.sin(a)*r);dummy.scale.setScalar(.7+(i%7)*.1);dummy.updateMatrix();trees.setMatrixAt(i,dummy.matrix);}trees.castShadow=true;scene.add(trees);
+const hero=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5,1),new THREE.MeshStandardMaterial({color:0xe6a04a,metalness:.4,roughness:.3}));hero.position.y=2;hero.castShadow=true;scene.add(hero);
+let paused=false,t=0,last=performance.now();document.querySelector('#pause').onclick=()=>paused=!paused;
+function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;if(!paused)t+=dt;camera.position.set(Math.sin(t*.18)*12,5+Math.sin(t*.3),Math.cos(t*.18)*12);camera.lookAt(0,1.5,0);hero.rotation.y=t*.5;renderer.render(scene,camera);requestAnimationFrame(frame);}requestAnimationFrame(frame);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script></body></html>
